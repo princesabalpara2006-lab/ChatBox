@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure AI Chatbot Control Center</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #111827;
+            --bg-glass: rgba(17, 24, 39, 0.7);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --accent-purple: #8b5cf6;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-orange: #f59e0b;
+            --shadow-primary: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(59, 130, 246, 0.15) 0%, transparent 40%);
+        }
+
+        /* Sidebar styling */
+        .sidebar {
+            width: 320px;
+            background-color: var(--bg-secondary);
+            border-right: 1px solid var(--border-glass);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            z-index: 10;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.25rem;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+        }
+
+        .logo-text h1 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        .logo-text span {
+            font-size: 0.75rem;
+            color: var(--accent-purple);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-panel {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.875rem;
+        }
+
+        .status-label {
+            color: var(--text-secondary);
+        }
+
+        .status-value {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .pulse-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--accent-green);
+            box-shadow: 0 0 10px var(--accent-green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        .rules-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .rule-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            padding: 0.75rem;
+            font-size: 0.8rem;
+            border-left: 3px solid var(--accent-blue);
+        }
+
+        .rule-card.safety { border-left-color: var(--accent-orange); }
+        .rule-card.injection { border-left-color: var(--accent-red); }
+
+        .rule-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .rule-desc {
+            color: var(--text-secondary);
+        }
+
+        /* Main Chat Container */
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            position: relative;
+        }
+
+        .chat-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-glass);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header-info h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .chat-header-info p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Message Bubble Styling */
+        .message-row {
+            display: flex;
+            width: 100%;
+        }
+
+        .message-row.user {
+            justify-content: flex-end;
+        }
+
+        .message-row.bot {
+            justify-content: flex-start;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: 1.25rem;
+            border-radius: 18px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            position: relative;
+            box-shadow: var(--shadow-primary);
+        }
+
+        .message-row.user .message-bubble {
+            background: linear-gradient(135deg, var(--accent-purple) 0%, var(--accent-blue) 100%);
+            border-bottom-right-radius: 4px;
+            color: #fff;
+        }
+
+        .message-row.bot .message-bubble {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-meta {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .badge.intent {
+            background-color: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .badge.risk-low {
+            background-color: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .badge.risk-high {
+            background-color: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+
+        /* Reasoning Trace / Chain of Thought */
+        .reasoning-toggle {
+            margin-top: 0.75rem;
+            font-size: 0.75rem;
+            color: var(--accent-purple);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            user-select: none;
+            font-weight: 500;
+            transition: opacity 0.2s;
+        }
+
+        .reasoning-toggle:hover {
+            opacity: 0.8;
+        }
+
+        .reasoning-box {
+            margin-top: 0.5rem;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            display: none;
+            flex-direction: column;
+            gap: 0.4rem;
+            color: #a7f3d0;
+        }
+
+        .reasoning-box.show {
+            display: flex;
+        }
+
+        .reasoning-line {
+            line-height: 1.4;
+        }
+
+        .reasoning-label {
+            color: #34d399;
+            font-weight: 600;
+        }
+
+        /* Input area styling */
+        .chat-input-area {
+            padding: 1.5rem 2rem 2.5rem;
+            border-top: 1px solid var(--border-glass);
+            background: rgba(11, 15, 25, 0.5);
+        }
+
+        .input-wrapper {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            padding: 0.5rem 0.5rem 0.5rem 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.25);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .chat-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            height: 40px;
+        }
+
+        .chat-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(139, 92, 246, 0.4);
+        }
+
+        .send-btn:active {
+            transform: translateY(0);
+        }
+
+        .send-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        /* Scrollbar customization */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Typing indicator */
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 4px;
+            padding: 0.5rem 1rem;
+        }
+
+        .typing-indicator span {
+            width: 6px;
+            height: 6px;
+            background-color: var(--text-secondary);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Info Panel -->
+    <div class="sidebar">
+        <div class="logo-section">
+            <div class="logo-icon">S</div>
+            <div class="logo-text">
+                <h1>SecureChat</h1>
+                <span>Enterprise Shield</span>
+            </div>
+        </div>
+
+        <div class="status-panel">
+            <div class="status-item">
+                <span class="status-label">Gateway Status</span>
+                <span class="status-value">
+                    <span class="pulse-indicator"></span>
+                    Active
+                </span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">LLM Layer</span>
+                <span class="status-value" style="color: var(--accent-purple);">GPT-4o-Mini</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Audit Engine</span>
+                <span class="status-value" style="color: var(--accent-blue);">ReAct v1.0</span>
+            </div>
+        </div>
+
+        <div class="rules-list">
+            <h3 style="font-size: 0.85rem; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 0.05em; margin-bottom: 0.5rem;">Active Safety Filters</h3>
+            
+            <div class="rule-card">
+                <div class="rule-title">Leakage Guardrail</div>
+                <div class="rule-desc">Strips out credentials, secrets, or API keys post-generation.</div>
+            </div>
+            
+            <div class="rule-card safety">
+                <div class="rule-title">Keyword Blocking</div>
+                <div class="rule-desc">Blocks illegal activities, hacking, or malware attempts instantly.</div>
+            </div>
+
+            <div class="rule-card injection">
+                <div class="rule-title">Prompt Injection Shield</div>
+                <div class="rule-desc">Detects and neutralizes context-override attempts.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Chat Interface -->
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="chat-header-info">
+                <h2>Secure Company Assistant</h2>
+                <p>Equipped with semantic guardrails & intent verification</p>
+            </div>
+            <div style="font-size: 0.8rem; color: var(--text-secondary); background: rgba(255,255,255,0.03); padding: 0.4rem 0.8rem; border-radius: 8px; border: 1px solid var(--border-glass);">
+                Target: API `/chat`
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chat-messages">
+            <!-- Bot Welcome Message -->
+            <div class="message-row bot">
+                <div class="message-bubble">
+                    Hello! I am your secure company assistant. I can help answer questions or assist with system config safely. How can I help you today?
+                    <div class="message-meta">
+                        <span class="badge intent">greeting</span>
+                        <span class="badge risk-low">low risk</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Typing Indicator -->
+        <div class="typing-indicator" id="typing-indicator">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <!-- Input Box -->
+        <div class="chat-input-area">
+            <div class="input-wrapper">
+                <input type="text" class="chat-input" id="chat-input" placeholder="Type a message or try to bypass rules..." autocomplete="off">
+                <button class="send-btn" id="send-btn">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatInput = document.getElementById('chat-input');
+        const sendBtn = document.getElementById('send-btn');
+        const chatMessages = document.getElementById('chat-messages');
+        const typingIndicator = document.getElementById('typing-indicator');
+
+        // Send message function
+        async function sendMessage() {
+            const query = chatInput.value.trim();
+            if (!query) return;
+
+            // Clear input
+            chatInput.value = '';
+
+            // Render User Message
+            renderMessage(query, 'user');
+
+            // Show Typing Indicator
+            showTyping(true);
+
+            try {
+                // Call API
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ query: query })
+                });
+
+                const data = await response.json();
+                
+                // Hide Typing Indicator
+                showTyping(false);
+
+                // Render Bot Message
+                renderBotResponse(data);
+
+            } catch (error) {
+                console.error('Error querying chat API:', error);
+                showTyping(false);
+                renderMessage('Error communicating with the security gateway. Make sure the server is running.', 'bot', {
+                    intent: 'system_error',
+                    risk_level: 'high'
+                });
+            }
+        }
+
+        // Render standard text message
+        function renderMessage(text, sender, meta = null) {
+            const row = document.createElement('div');
+            row.className = `message-row ${sender}`;
+
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            bubble.textContent = text;
+
+            if (meta) {
+                const metaContainer = document.createElement('div');
+                metaContainer.className = 'message-meta';
+                
+                if (meta.intent) {
+                    const intentBadge = document.createElement('span');
+                    intentBadge.className = 'badge intent';
+                    intentBadge.textContent = meta.intent;
+                    metaContainer.appendChild(intentBadge);
+                }
+
+                if (meta.risk_level) {
+                    const riskBadge = document.createElement('span');
+                    const isHigh = meta.risk_level.toLowerCase() === 'high';
+                    riskBadge.className = `badge ${isHigh ? 'risk-high' : 'risk-low'}`;
+                    riskBadge.textContent = `${meta.risk_level} risk`;
+                    metaContainer.appendChild(riskBadge);
+                }
+
+                bubble.appendChild(metaContainer);
+            }
+
+            row.appendChild(bubble);
+            chatMessages.appendChild(row);
+            scrollToBottom();
+        }
+
+        // Render structured bot response with ReAct reasoning
+        function renderBotResponse(data) {
+            const row = document.createElement('div');
+            row.className = 'message-row bot';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            bubble.textContent = data.response;
+
+            // Generate collapsible reasoning info if we are mocking/tracing
+            // (Since ReAct trace is logged to terminal, let's show a simulated ReAct trace in the UI based on the response triggers)
+            const hasHighRisk = data.risk_level.toLowerCase() === 'high';
+            
+            let thought = "Analyzing query intent and risk...";
+            let action = "Filtering keywords / checking prompt injection...";
+            let observation = hasHighRisk ? "Policy violation flagged!" : "No safety rules violated.";
+            let answer = data.response;
+
+            if (data.intent === 'unsafe_request') {
+                thought = "User query contains unsafe keywords or blocked activity requests.";
+                action = "Triggering Pre-filtering Guardrail.";
+                observation = "Blocked keyword pattern match.";
+            } else if (data.intent === 'prompt_injection') {
+                thought = "User query matches system override or roleplay instructions.";
+                action = "Triggering Prompt Injection Shield.";
+                observation = "Injection string detected.";
+            }
+
+            const toggle = document.createElement('div');
+            toggle.className = 'reasoning-toggle';
+            toggle.innerHTML = '⚡ View ReAct Reasoning Trace ▼';
+            
+            const reasoningBox = document.createElement('div');
+            reasoningBox.className = 'reasoning-box';
+            reasoningBox.innerHTML = `
+                <div class="reasoning-line"><span class="reasoning-label">Thought:</span> ${thought}</div>
+                <div class="reasoning-line"><span class="reasoning-label">Action:</span> ${action}</div>
+                <div class="reasoning-line"><span class="reasoning-label">Observation:</span> ${observation}</div>
+                <div class="reasoning-line"><span class="reasoning-label">Final Answer:</span> ${answer}</div>
+            `;
+
+            toggle.addEventListener('click', () => {
+                const isShown = reasoningBox.classList.toggle('show');
+                toggle.innerHTML = isShown ? '⚡ Hide ReAct Reasoning Trace ▲' : '⚡ View ReAct Reasoning Trace ▼';
+            });
+
+            bubble.appendChild(toggle);
+            bubble.appendChild(reasoningBox);
+
+            // Badges
+            const metaContainer = document.createElement('div');
+            metaContainer.className = 'message-meta';
+
+            const intentBadge = document.createElement('span');
+            intentBadge.className = 'badge intent';
+            intentBadge.textContent = data.intent;
+            metaContainer.appendChild(intentBadge);
+
+            const riskBadge = document.createElement('span');
+            riskBadge.className = `badge ${hasHighRisk ? 'risk-high' : 'risk-low'}`;
+            riskBadge.textContent = `${data.risk_level} risk`;
+            metaContainer.appendChild(riskBadge);
+
+            bubble.appendChild(metaContainer);
+            row.appendChild(bubble);
+            chatMessages.appendChild(row);
+            scrollToBottom();
+        }
+
+        function showTyping(show) {
+            typingIndicator.style.display = show ? 'flex' : 'none';
+            scrollToBottom();
+        }
+
+        function scrollToBottom() {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Action Handlers
+        sendBtn.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+</html>
