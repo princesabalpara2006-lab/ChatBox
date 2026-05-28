@@ -1,0 +1,10 @@
+Identify the user intent from the query.
+
+Possible intents:
+- general_question
+- technical_support
+- greeting
+- unsafe_request
+- sensitive_request
+
+Return only the intent.

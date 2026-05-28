@@ -1,0 +1,7 @@
+Generate a professional response for the user query.
+
+Requirements:
+- detailed and informative
+- safe
+- professional
+- no harmful content
