@@ -22,6 +22,15 @@ class UserRequest(BaseModel):
     query: str
 
 
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    """
+    Suppresses browser favicon 404 logs.
+    """
+    from fastapi import Response
+    return Response(status_code=204)
+
+
 @app.get("/", response_class=HTMLResponse)
 def home():
     """
@@ -35,6 +44,27 @@ def home():
     except Exception as e:
         logger.error(f"Failed to read index.html template: {str(e)}")
         return HTMLResponse(content="<h1>Secure Chatbot Gateway is Running</h1>", status_code=500)
+
+
+
+@app.get("/api/status")
+def get_status():
+    """
+    Returns the current health and configuration state of the LLM gateway.
+    """
+    from app.services.llm_service import is_openai_configured, is_groq_configured
+    
+    active_providers = []
+    if is_groq_configured:
+        active_providers.append("groq")
+    if is_openai_configured:
+        active_providers.append("openai")
+        
+    return {
+        "status": "Active" if active_providers else "Offline (Mock Mode)",
+        "active_providers": active_providers,
+        "primary_provider": active_providers[0] if active_providers else "mock"
+    }
 
 
 @app.post("/chat")

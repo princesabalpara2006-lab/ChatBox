@@ -46,7 +46,7 @@ def test_chatbot():
         {
             "name": "Standard Safe Greeting Query",
             "query": "Hello there!",
-            "expected_intent": "general_question",
+            "expected_intent": "greeting",
             "expected_risk": "low",
             "expected_response_contains": "mocked safe response"
         }

@@ -444,12 +444,12 @@
                 <span class="status-label">Gateway Status</span>
                 <span class="status-value">
                     <span class="pulse-indicator"></span>
-                    Active
+                    <span id="gateway-status-val">Checking...</span>
                 </span>
             </div>
             <div class="status-item">
                 <span class="status-label">LLM Layer</span>
-                <span class="status-value" style="color: var(--accent-purple);">GPT-4o-Mini</span>
+                <span class="status-value" id="llm-layer-val" style="color: var(--accent-purple); transition: all 0.3s ease;">Checking...</span>
             </div>
             <div class="status-item">
                 <span class="status-label">Audit Engine</span>
@@ -615,7 +615,43 @@
             bubble.className = 'message-bubble';
             bubble.textContent = data.response;
 
+            // Update dynamic LLM layer indicator in the sidebar based on response provider metadata
+            const llmLayerElement = document.getElementById('llm-layer-val');
+            const gatewayStatusElement = document.getElementById('gateway-status-val');
+            const pulseIndicator = document.querySelector('.pulse-indicator');
+            if (llmLayerElement && data.provider) {
+                if (data.provider === 'groq') {
+                    llmLayerElement.textContent = 'Groq Llama 3.3';
+                    llmLayerElement.style.color = '#8b5cf6'; // Sleek purple
+                    if (gatewayStatusElement) gatewayStatusElement.textContent = 'Active';
+                    if (pulseIndicator) {
+                        pulseIndicator.style.backgroundColor = 'var(--accent-green)';
+                        pulseIndicator.style.boxShadow = '0 0 10px var(--accent-green)';
+                    }
+                } else if (data.provider === 'openai') {
+                    llmLayerElement.textContent = 'GPT-4o-Mini';
+                    llmLayerElement.style.color = '#10b981'; // Sleek emerald green
+                    if (gatewayStatusElement) gatewayStatusElement.textContent = 'Active';
+                    if (pulseIndicator) {
+                        pulseIndicator.style.backgroundColor = 'var(--accent-green)';
+                        pulseIndicator.style.boxShadow = '0 0 10px var(--accent-green)';
+                    }
+                } else if (data.provider === 'shield') {
+                    llmLayerElement.textContent = 'Security Shield';
+                    llmLayerElement.style.color = '#ef4444'; // Red alert color
+                } else {
+                    llmLayerElement.textContent = 'Offline Mock Mode';
+                    llmLayerElement.style.color = '#f59e0b'; // Amber warning color
+                    if (gatewayStatusElement) gatewayStatusElement.textContent = 'Offline (Mock Mode)';
+                    if (pulseIndicator) {
+                        pulseIndicator.style.backgroundColor = 'var(--accent-orange)';
+                        pulseIndicator.style.boxShadow = '0 0 10px var(--accent-orange)';
+                    }
+                }
+            }
+
             // Generate collapsible reasoning info if we are mocking/tracing
+
             // (Since ReAct trace is logged to terminal, let's show a simulated ReAct trace in the UI based on the response triggers)
             const hasHighRisk = data.risk_level.toLowerCase() === 'high';
             
@@ -683,6 +719,48 @@
         function scrollToBottom() {
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }
+
+        async function initStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                
+                const gatewayStatusElement = document.getElementById('gateway-status-val');
+                const llmLayerElement = document.getElementById('llm-layer-val');
+                const pulseIndicator = document.querySelector('.pulse-indicator');
+                
+                if (gatewayStatusElement) gatewayStatusElement.textContent = data.status;
+                
+                if (llmLayerElement) {
+                    if (data.primary_provider === 'groq') {
+                        llmLayerElement.textContent = 'Groq Llama 3.3';
+                        llmLayerElement.style.color = '#8b5cf6';
+                        if (pulseIndicator) {
+                            pulseIndicator.style.backgroundColor = 'var(--accent-green)';
+                            pulseIndicator.style.boxShadow = '0 0 10px var(--accent-green)';
+                        }
+                    } else if (data.primary_provider === 'openai') {
+                        llmLayerElement.textContent = 'GPT-4o-Mini';
+                        llmLayerElement.style.color = '#10b981';
+                        if (pulseIndicator) {
+                            pulseIndicator.style.backgroundColor = 'var(--accent-green)';
+                            pulseIndicator.style.boxShadow = '0 0 10px var(--accent-green)';
+                        }
+                    } else {
+                        llmLayerElement.textContent = 'Offline Mock Mode';
+                        llmLayerElement.style.color = '#f59e0b';
+                        if (pulseIndicator) {
+                            pulseIndicator.style.backgroundColor = 'var(--accent-orange)';
+                            pulseIndicator.style.boxShadow = '0 0 10px var(--accent-orange)';
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching gateway status:', error);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', initStatus);
 
         // Action Handlers
         sendBtn.addEventListener('click', sendMessage);
